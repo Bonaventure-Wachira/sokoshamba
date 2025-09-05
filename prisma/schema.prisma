@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  phone     String   @unique
+  role      Role     @default(BUYER)
+  createdAt DateTime @default(now())
+  farms     Farm[]
+  listings  Listing[]
+  orders    Order[]
+}
+
+model Farm {
+  id        Int      @id @default(autoincrement())
+  name      String
+  location  String
+  size      Float
+  owner     User     @relation(fields: [ownerId], references: [id])
+  ownerId   Int
+  listings  Listing[]
+}
+
+model Listing {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  price       Float
+  quantity    Int
+  createdAt   DateTime @default(now())
+  farmer      User     @relation(fields: [farmerId], references: [id])
+  farmerId    Int
+  farm        Farm?    @relation(fields: [farmId], references: [id])
+  farmId      Int?
+  orders      Order[]
+}
+
+model Order {
+  id         Int      @id @default(autoincrement())
+  quantity   Int
+  total      Float
+  status     String   @default("PENDING")
+  createdAt  DateTime @default(now())
+  buyer      User     @relation(fields: [buyerId], references: [id])
+  buyerId    Int
+  listing    Listing  @relation(fields: [listingId], references: [id])
+  listingId  Int
+  payment    Payment?
+}
+
+model Payment {
+  id         Int      @id @default(autoincrement())
+  amount     Float
+  method     String
+  status     String   @default("INITIATED")
+  createdAt  DateTime @default(now())
+  order      Order    @relation(fields: [orderId], references: [id])
+  orderId    Int      @unique
+}
+
+enum Role {
+  FARMER
+  BUYER
+}

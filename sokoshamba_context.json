@@ -1,0 +1,134 @@
+{
+  "project_name": "Sokoshamba",
+  "domain": "sokoshamba.com",
+  "description": "Web platform connecting smallholder farmers in Kenya with buyers, enabling direct produce sales and M-Pesa payments.",
+  "business_model": {
+    "farmers": "List produce and manage farm data",
+    "buyers": "Browse and purchase produce",
+    "monetization": "Commission on sales or subscription for premium features"
+  },
+  "tech_stack": {
+    "frontend": "Next.js 15, TypeScript, Tailwind CSS",
+    "backend": "Next.js API routes, Prisma ORM",
+    "database": "SQLite for dev (can switch to PostgreSQL)",
+    "ai_integration": "GPT-5 via OpenAI API",
+    "package_manager": "npm",
+    "linter": "ESLint",
+    "dev_tools": "VS Code with CodeGPT"
+  },
+  "project_structure": {
+    "app": ["favicon.ico", "globals.css", "layout.tsx", "page.tsx"],
+    "prisma": ["schema.prisma", "seed.ts"],
+    "public": ["file.svg", "globe.svg", "next.svg", "vercel.svg", "window.svg"],
+    "root_files": [
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json",
+      "next.config.ts",
+      "postcss.config.mjs",
+      "eslint.config.mjs",
+      "README.md"
+    ]
+  },
+  "database_schema": {
+    "User": {
+      "fields": [
+        "id",
+        "name",
+        "email (unique)",
+        "phone (unique)",
+        "role (FARMER/BUYER)",
+        "createdAt"
+      ],
+      "relations": ["farms", "listings", "orders"]
+    },
+    "Farm": {
+      "fields": ["id", "name", "location", "size", "ownerId"],
+      "relations": ["owner (User)", "listings"]
+    },
+    "Listing": {
+      "fields": [
+        "id",
+        "title",
+        "description",
+        "price",
+        "quantity",
+        "createdAt",
+        "farmerId",
+        "farmId?"
+      ],
+      "relations": ["farmer (User)", "farm?", "orders"]
+    },
+    "Order": {
+      "fields": [
+        "id",
+        "quantity",
+        "total",
+        "status",
+        "createdAt",
+        "buyerId",
+        "listingId"
+      ],
+      "relations": ["buyer (User)", "listing", "payment?"]
+    },
+    "Payment": {
+      "fields": [
+        "id",
+        "amount",
+        "method",
+        "status",
+        "createdAt",
+        "orderId (unique)"
+      ],
+      "relations": ["order (Order)"]
+    },
+    "Role": ["FARMER", "BUYER"]
+  },
+  "seed_data": {
+    "users": ["Alice Farmer", "Bob Buyer"],
+    "products": [
+      { "name": "Maize (90kg)", "price": 2500, "stock": 50 },
+      { "name": "Beans (50kg)", "price": 4000, "stock": 20 }
+    ],
+    "orders": ["Bob orders Maize + Beans, status: PENDING"],
+    "payments": [
+      "Linked to orders, amount calculated, method: M-Pesa, status: INITIATED"
+    ]
+  },
+  "frontend_pages": {
+    "listings": "List available produce",
+    "orders": "View user orders",
+    "_error": "Default error page",
+    "_not-found": "Default 404 page"
+  },
+  "api_routes": {
+    "/api/listings": [
+      "GET: Fetch all listings",
+      "POST: Create a listing (farmer)"
+    ],
+    "/api/orders": ["POST: Create a new order"],
+    "/api/payments": ["POST: Record a payment"]
+  },
+  "dev_notes": [
+    "Use TypeScript and Prisma ORM",
+    "Next.js App Router recommended",
+    "Backend uses Next.js API routes following current Prisma schema",
+    "Database: SQLite for dev; schema already seeded",
+    "Seed data includes Alice/Bob, Maize/Beans, and one order with payment",
+    "Tailwind CSS for styling; global styles in app/globals.css",
+    "GPT tasks: generate API routes, frontend components, debug TypeScript/Prisma errors, refactor Next.js pages, update seed scripts"
+  ],
+  "current_status": [
+    "Next.js dev server running at http://localhost:3000",
+    "Database seeded and synced with schema",
+    "Prisma client installed and functional",
+    "Frontend skeleton ready in /app folder",
+    "GPT-5 accessible via CodeGPT in VS Code with full project context"
+  ],
+  "recommended_gpt_prompts": [
+    "Generate a new API route for /api/orders using Prisma relations",
+    "Create a React component for listing cards displaying title, price, quantity, and farmer name",
+    "Refactor this Next.js page to fetch listings server-side and handle loading states",
+    "Fix TypeScript error for missing fields in Prisma create operation"
+  ]
+}
