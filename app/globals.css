@@ -20,7 +20,52 @@
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: linear-gradient(to bottom right, #f0fdf4, #eff6ff); /* green-50 to blue-50 */
+  color: #111827; /* gray-900 */
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Buttons high-contrast theme-consistent */
+.btn-primary {
+  @apply bg-green-600 hover:bg-green-700 text-white;
+}
+.btn-secondary {
+  @apply border border-gray-300 text-gray-700 hover:bg-gray-50;
+}
+.btn-danger {
+  @apply border border-red-200 text-red-700 hover:bg-red-50;
+}
+
+/* Improve placeholder visibility across the app */
+input::placeholder,
+textarea::placeholder {
+  color: #4b5563; /* gray-600 */
+  opacity: 1;
+}
+
+/* Ensure high-contrast input text across themes */
+input,
+textarea,
+select {
+  color: #111827; /* gray-900 */
+  background-color: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: linear-gradient(to bottom right, #f0fdf4, #eff6ff);
+    color: #111827;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: #a3a3a3; /* neutral-400 for dark */
+    opacity: 1;
+  }
+  input,
+  textarea,
+  select {
+    color: #111827;
+    background-color: #ffffff;
+    border-color: #374151;
+  }
 }

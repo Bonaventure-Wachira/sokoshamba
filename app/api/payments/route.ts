@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     const payment = await prisma.payment.create({
       data: {
         amount,
-        method: method || "M-Pesa",
+        method: (method || "MPESA"),
         status: "INITIATED",
         order: { connect: { id: orderId } },
       },

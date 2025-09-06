@@ -12,8 +12,10 @@ model User {
   name      String
   email     String   @unique
   phone     String   @unique
+  password  String?
   role      Role     @default(BUYER)
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
   farms     Farm[]
   listings  Listing[]
   orders    Order[]
@@ -26,6 +28,8 @@ model Farm {
   size      Float
   owner     User     @relation(fields: [ownerId], references: [id])
   ownerId   Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
   listings  Listing[]
 }
 
@@ -36,19 +40,29 @@ model Listing {
   price       Float
   quantity    Int
   createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  status      ListingStatus @default(ACTIVE)
+  unit        ListingUnit   @default(KG)
+  imageUrl    String?
+  category    ListingCategory @default(MAIZE)
+  location    String?
   farmer      User     @relation(fields: [farmerId], references: [id])
   farmerId    Int
   farm        Farm?    @relation(fields: [farmId], references: [id])
   farmId      Int?
   orders      Order[]
+
+  @@index([createdAt(sort: Desc)])
 }
 
 model Order {
   id         Int      @id @default(autoincrement())
   quantity   Int
   total      Float
-  status     String   @default("PENDING")
+  status     OrderStatus   @default(PENDING)
   createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  priceSnapshot Float @default(0)
   buyer      User     @relation(fields: [buyerId], references: [id])
   buyerId    Int
   listing    Listing  @relation(fields: [listingId], references: [id])
@@ -59,9 +73,15 @@ model Order {
 model Payment {
   id         Int      @id @default(autoincrement())
   amount     Float
-  method     String
-  status     String   @default("INITIATED")
+  method     PaymentMethod @default(MPESA)
+  status     PaymentStatus   @default(INITIATED)
   createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  checkoutRequestId String?
+  receipt           String?
+  resultCode        String?
+  resultDesc        String?
+  phoneSnapshot     String?
   order      Order    @relation(fields: [orderId], references: [id])
   orderId    Int      @unique
 }
@@ -70,3 +90,43 @@ enum Role {
   FARMER
   BUYER
 }
+
+enum ListingStatus {
+  ACTIVE
+  PAUSED
+  SOLD
+}
+
+enum ListingUnit {
+  KG
+  G
+  BAG
+  PIECE
+  TON
+}
+
+enum ListingCategory {
+  MAIZE
+  BEANS
+  VEGETABLES
+  FRUITS
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  CANCELLED
+  FULFILLED
+}
+
+enum PaymentMethod {
+  MPESA
+}
+
+enum PaymentStatus {
+  INITIATED
+  PAID
+  FAILED
+  REFUNDED
+}
+

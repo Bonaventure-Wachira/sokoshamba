@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export async function GET() {
   try {
@@ -22,10 +24,14 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const { buyerId, listingId, quantity } = await req.json();
+    const session = await getServerSession(authOptions);
+    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const role = (session.user as any)?.role;
+    if (role !== 'BUYER') return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
+    const { listingId, quantity } = await req.json();
 
     if (
-      !buyerId ||
       !listingId ||
       typeof quantity !== "number" ||
       quantity <= 0
@@ -53,7 +59,7 @@ export async function POST(req: Request) {
           quantity,
           total,
           status: "PENDING",
-          buyer: { connect: { id: buyerId } },
+          buyer: { connect: { id: Number(session.user.id) } },
           listing: { connect: { id: listingId } },
         },
       });
